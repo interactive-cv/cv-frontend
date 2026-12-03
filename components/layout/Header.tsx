@@ -12,8 +12,12 @@ export default function Header() {
           <a href="#projects" className="hover:text-white transition-colors">
             Проекты
           </a>
-          <a href="#graph" className="hover:text-white transition-colors">
-            Граф
+          <a
+            href="/api/cv/master/pdf"
+            download="Григорьев_Валерий_CV.pdf"
+            className="hover:text-white transition-colors"
+          >
+            CV в PDF
           </a>
           <ThemeToggle />
         </div>
