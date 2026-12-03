@@ -57,6 +57,16 @@ export default function Hero({ cv }: { cv: MasterCV }) {
         📍 {city} · 💼 {format}
       </p>
 
+      <div className="mt-7">
+        <a
+          href="/api/cv/master/pdf"
+          download="Григорьев_Валерий_CV.pdf"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-lg shadow-blue-600/30 transition-colors"
+        >
+          ⬇ Скачать CV в PDF
+        </a>
+      </div>
+
       <div className="mt-7 flex flex-wrap gap-5 justify-center text-sm">
         {cv.contacts?.email && (
           <a href={`mailto:${cv.contacts.email}`} className="text-blue-400 hover:text-blue-300 transition-colors">

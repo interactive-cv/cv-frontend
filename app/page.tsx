@@ -4,7 +4,6 @@ import Footer from "@/components/layout/Footer";
 import Hero from "@/components/landing/Hero";
 import Skills from "@/components/landing/Skills";
 import Timeline from "@/components/landing/Timeline";
-import KnowledgeGraphClient from "@/components/landing/KnowledgeGraphClient";
 import ExpiredBanner from "@/components/landing/ExpiredBanner";
 import { getMasterCV, getProjects } from "@/lib/api";
 
@@ -25,7 +24,6 @@ export default async function Home() {
         <Hero cv={cv} />
         <Skills skills={cv.skills_core} languages={cv.languages} />
         <Timeline projects={projects} />
-        <KnowledgeGraphClient projects={projects} />
       </main>
       <Footer />
     </>
