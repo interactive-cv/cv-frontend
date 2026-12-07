@@ -552,14 +552,24 @@ export async function applyMasterCv(
   return res.json();
 }
 
-// ===== LLM settings: модель и уровень рассуждений (все вызовы z.ai) =====
+// ===== LLM settings: модель и уровень рассуждений (все LLM-вызовы) =====
+
+/** Модель из реестра бэкенда (LLM_MODELS) для переключателя. */
+export interface LlmModelInfo {
+  id: string;
+  /** Короткая подпись для UI («GLM 5.4», «SubQ Savant»). */
+  label: string;
+  /** Провайдер: zai | subq. */
+  provider: string;
+}
 
 export interface LlmSettings {
   /** Модель, реально используемая вызовами (из БД или дефолт). */
   model: string;
   /** Уровень рассуждений: low | high | max. */
   reasoning_effort: string;
-  available_models: string[];
+  available_models: LlmModelInfo[];
+  /** Уровни рассуждений ТЕКУЩЕЙ модели. */
   available_reasoning_efforts: string[];
 }
 

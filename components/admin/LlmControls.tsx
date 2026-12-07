@@ -4,13 +4,6 @@ import { useEffect, useState } from "react";
 import { getLlmSettings, updateLlmSettings, type LlmSettings } from "@/lib/admin";
 import { TOKEN_KEY } from "./AdminLogin";
 
-/** Короткие подписи моделей для UI (glm-5.3-flash → «Flash»). */
-function modelLabel(m: string): string {
-  if (m === "glm-5.3-flash") return "Flash";
-  if (m === "glm-5.4") return "5.4";
-  return m;
-}
-
 /** Подписи уровней рассуждений (порядок = available_reasoning_efforts). */
 const EFFORT_LABELS: Record<string, string> = {
   low: "Низкий",
@@ -19,9 +12,9 @@ const EFFORT_LABELS: Record<string, string> = {
 };
 
 /**
- * Выбор LLM-модели и уровня рассуждений для ВСЕХ вызовов z.ai из админки
- * (генерация откликов, диалоги, ассистент, HR-чат). Хранится на бэкенде
- * (app_setting), применяется без перезапуска.
+ * Выбор LLM-модели (степпер по реестру) и уровня рассуждений для ВСЕХ
+ * LLM-вызовов из админки (генерация откликов, диалоги, ассистент, HR-чат).
+ * Хранится на бэкенде (app_setting), применяется без перезапуска.
  */
 export default function LlmControls({ className = "" }: { className?: string }) {
   const [settings, setSettings] = useState<LlmSettings | null>(null);
@@ -67,34 +60,50 @@ export default function LlmControls({ className = "" }: { className?: string }) 
   const efforts = settings.available_reasoning_efforts;
   const effortIdx = Math.max(0, efforts.indexOf(settings.reasoning_effort));
 
+  const models = settings.available_models;
+  const modelIdx = Math.max(0, models.findIndex((m) => m.id === settings.model));
+  const currentModel = models[modelIdx];
+
+  /** Листает модели по кругу (заворот), сохраняя выбор. */
+  function stepModel(dir: 1 | -1) {
+    if (!settings || saving || models.length < 2) return;
+    const next = models[(modelIdx + dir + models.length) % models.length];
+    if (next && next.id !== settings.model) save({ model: next.id });
+  }
+
   return (
     <div className={`px-2 mb-4 ${className}`}>
-      {/* Модель: ползунок в стиле ThemeToggle, два сегмента */}
-      <div
-        role="radiogroup"
-        aria-label="Модель LLM"
-        title={`Модель для всех LLM-вызовов: ${settings.model}`}
-        className="flex h-6 rounded-full bg-gray-800 overflow-hidden mb-2"
-      >
-        {settings.available_models.map((m) => {
-          const active = settings.model === m;
-          return (
-            <button
-              key={m}
-              onClick={() => !active && save({ model: m })}
-              role="radio"
-              aria-checked={active}
-              title={m}
-              className={`flex-1 text-[10px] font-semibold rounded-full transition-colors duration-200 leading-none py-1 ${
-                active
-                  ? "bg-blue-600 text-white"
-                  : "text-gray-400 hover:text-white"
-              } ${saving ? "opacity-70 cursor-wait" : ""}`}
-            >
-              {modelLabel(m)}
-            </button>
-          );
-        })}
+      {/* Модель: степпер ‹ название › — масштабируется на любое число моделей */}
+      <div className="flex items-center h-6 rounded-full bg-gray-800 overflow-hidden mb-2">
+        <button
+          onClick={() => stepModel(-1)}
+          disabled={saving || models.length < 2}
+          aria-label="Предыдущая модель"
+          className="px-2 h-full text-gray-400 hover:text-white disabled:opacity-40 transition-colors leading-none"
+        >
+          ‹
+        </button>
+        <span
+          aria-live="polite"
+          title={
+            currentModel
+              ? `${currentModel.label} (${currentModel.id}, ${currentModel.provider})`
+              : settings.model
+          }
+          className={`flex-1 text-center text-[10px] font-semibold text-white truncate ${
+            saving ? "opacity-70 cursor-wait" : ""
+          }`}
+        >
+          {currentModel?.label ?? settings.model}
+        </span>
+        <button
+          onClick={() => stepModel(1)}
+          disabled={saving || models.length < 2}
+          aria-label="Следующая модель"
+          className="px-2 h-full text-gray-400 hover:text-white disabled:opacity-40 transition-colors leading-none"
+        >
+          ›
+        </button>
       </div>
 
       {/* Уровень рассуждений: слайдер от «Низкий» до «Макс» */}
