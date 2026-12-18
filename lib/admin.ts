@@ -596,6 +596,56 @@ export async function updateLlmSettings(
   return res.json();
 }
 
+// ===== Уборка старых откликов =====
+
+export interface CleanupItem {
+  id: string;
+  company: string | null;
+  role: string;
+  status: string;
+  created_at: string;
+  artifacts: number;
+  artifact_bytes: number;
+  short_link: string | null;
+}
+
+export interface CleanupReport {
+  dry_run: boolean;
+  older_than_days: number;
+  cutoff: string;
+  items: CleanupItem[];
+  archived: number;
+  artifacts_deleted: number;
+  artifact_bytes: number;
+  links_deleted: number;
+}
+
+/** Предпросмотр уборки (dry-run, ничего не меняет). */
+export async function getCleanupPreview(
+  token: string,
+  olderThanDays: number
+): Promise<CleanupReport> {
+  const res = await fetch(
+    `${API}/api/admin/cleanup/preview?older_than_days=${olderThanDays}`,
+    { headers: authHeaders(token) }
+  );
+  if (!res.ok) throw await httpError(res);
+  return res.json();
+}
+
+/** Выполнить уборку: архив откликов, удаление артефактов и публикаций. */
+export async function runCleanup(
+  token: string,
+  olderThanDays: number
+): Promise<CleanupReport> {
+  const res = await fetch(
+    `${API}/api/admin/cleanup/run?older_than_days=${olderThanDays}`,
+    { method: "POST", headers: authHeaders(token) }
+  );
+  if (!res.ok) throw await httpError(res);
+  return res.json();
+}
+
 // ===== Negotiation: переговоры с заказчиком =====
 
 export type NegotiationRole = "customer" | "me";
